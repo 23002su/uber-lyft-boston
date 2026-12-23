@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Uber ou Lyft à Boston</title>
+<meta name="claude:search" content="Estimateur de prix de courses Uber et Lyft à Boston. On choisit un départ, une arrivée, une distance et une gamme ; la page affiche le prix estimé des deux services, une fourchette et le classement des douze offres. Elle présente aussi les résultats d'un projet de machine learning. Décor illustré de Boston, comparateur de tarifs VTC, calculateur de course.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..900&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#bfe3f2,#12263d);--bg:light-dark(#fff,#0f1720);--soft:light-dark(#f7ece6,#1a222d);--ink:light-dark(#16181d,#f1f3f6);--mut:light-dark(#4c525c,#b3bcc8);--line:light-dark(#cfd4da,#3a4552);--uber:light-dark(#16181d,#f1f3f6);--lyft:light-dark(#d1006c,#ff5fae);--onuber:light-dark(#fff,#16181d);--onlyft:light-dark(#fff,#16181d);--brick:#b4472f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.in{max-width:1180px;margin:0 auto;padding-inline:max(5vw,16px)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:900;text-wrap:balance}
+h2{font-size:clamp(27px,3.4vw,38px);line-height:1.1;font-weight:850;text-wrap:balance}h3{font-size:20px;line-height:1.25}
+a{color:inherit;text-underline-offset:3px}:focus-visible{outline:3px solid var(--lyft);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--sky);overflow:hidden}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding-block:14px}
+nav b{margin-right:auto;font-weight:850}nav a{text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 52px;align-items:center;padding-block:clamp(16px,3vw,40px) 0}
+.top>div>p{margin-top:16px;max-width:44ch;font-size:19px}
+.panel{background:var(--bg);border-radius:18px;padding:clamp(18px,2.4vw,28px);display:grid;gap:16px;position:relative;z-index:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label,legend{font-weight:700;font-size:15px;display:block;padding:0}
+select{width:100%;min-height:46px;margin-top:4px;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:0 10px}
+input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--lyft)}
+.lab{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.lab button{font:inherit;font-size:14px;background:none;border:0;color:inherit;text-decoration:underline;padding:8px 0;cursor:pointer}
+fieldset{border:0;margin:0;padding:0}.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.seg label{position:relative;font-weight:600;border:1.5px solid var(--line);border-radius:99px;min-height:44px;padding:0 15px;display:flex;align-items:center;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0}.seg label:has(:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg label:has(:focus-visible){outline:3px solid var(--lyft);outline-offset:2px}
+.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.duel div{border-radius:12px;padding:14px 16px}.duel .u{background:var(--uber);color:var(--onuber)}.duel .l{background:var(--lyft);color:var(--onlyft)}
+.duel strong{display:block;font-size:clamp(28px,3.6vw,42px);line-height:1.15;font-weight:900}.duel small{font-size:14px;display:block;line-height:1.35}
+#verdict{font-size:20px;font-weight:800;line-height:1.3}
+.city{display:block;width:100%;height:clamp(130px,19vw,250px);margin-top:14px}
+@media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}.city{margin-top:14px}}
+@media(max-width:420px){.duel div{padding:12px}}
+</style>
+<header class="hero">
+<div class="in">
+<nav aria-label="Principale"><b>Uber ou Lyft à Boston</b><a href="#offres">Toutes les offres</a><a href="#prix">Ce qui fait le prix</a><a href="#modele">Le modèle</a><a href="#limites">Limites</a></nav>
+<div class="top">
+<div><h1>Combien coûtera votre course à Boston ?</h1><p>Choisissez un trajet : un modèle construit à partir de 637&nbsp;976 prix de fin 2018 estime le tarif d’Uber et de Lyft, avant même d’ouvrir une application.</p></div>
+<form class="panel" id="f" aria-label="Estimer une course">
+<div class="two"><label for="dep">Départ<select id="dep"></select></label><label for="arr">Arrivée<select id="arr"></select></label></div>
+<div><div class="lab"><label for="dist">Distance : <output id="dv" for="dist" class="num"></output></label><button type="button" id="reset">Distance habituelle</button></div><input type="range" id="dist" min="0.2" max="8" step="0.1"></div>
+<fieldset><legend>Gamme</legend><div class="seg" id="seg"></div></fieldset>
+<div aria-live="polite" style="display:grid;gap:12px"><div class="duel num" id="duel"><div class="u">Uber<strong>…</strong></div><div class="l">Lyft<strong>…</strong></div></div><p id="verdict">Chargement des prix…</p></div>
+</form>
+</div>
+</div>
+<svg class="city" viewBox="0 0 1400 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="gl" x1="0" x2="1"><stop stop-color="#7fb4cf"/><stop offset="1" stop-color="#4f8dae"/></linearGradient><g id="bs"><path d="M0 62h74v150H0z" fill="#b4472f"/><path d="M52 62h22v150H52z" fill="#8f3421"/><path d="M-3 56h80v9H-3z" fill="#6d2718"/><g fill="#f8dfc0"><path d="M11 78h13v22H11zM35 78h13v22H35zM11 114h13v22H11zM35 114h13v22H35zM11 150h13v22H11z"/></g><path d="M34 172a8 8 0 0116 0v40H34z" fill="#3d1a12"/></g></defs>
+<g fill="#8fc3dc" opacity=".75"><path d="M560 60h60v160h-60zM632 96h50v120h-50zM700 40h42v180h-42zM880 80h60v140h-60zM955 110h70v110h-70z"/></g>
+<path d="M770 14l44-10v210h-44z" fill="url(#gl)"/><path d="M814 4l18 12v198h-18z" fill="#386f8f"/>
+<g fill="#d9cdb8"><path d="M1060 90h46v124h-46z"/><path d="M1106 90h14v124h-14z" fill="#b3a58c"/><path d="M1054 84h72l-14-14h-44z" fill="#b3a58c"/><path d="M1068 70h30l-15-52z"/><path d="M1083 18l15 52h10z" fill="#b3a58c"/></g><circle cx="1083" cy="106" r="12" fill="#fff"/><path d="M1083 98v8l6 4" stroke="#16181d" stroke-width="2.5" fill="none"/>
+<g stroke="#f4f7f9" stroke-width="2.5" fill="none"><path d="M330 34L190 190M330 50L226 190M330 68L262 190M330 88L296 190M330 34L470 190M330 50L434 190M330 68L398 190M330 88L364 190"/></g>
+<path d="M322 200l8-184 8 184z" fill="#fff"/><path d="M330 16l8 184h-6z" fill="#b9c8d2"/><path d="M150 188h370v10H150z" fill="#e6edf1"/>
+<use href="#bs"/><use href="#bs" x="74" y="-14"/><path d="M74 198h74v16H74z" fill="#8f3421"/><use href="#bs" x="1150"/><use href="#bs" x="1224" y="-18"/><path d="M1224 194h74v20h-74z" fill="#8f3421"/><use href="#bs" x="1298" y="-4"/><path d="M1298 206h74v8h-74z" fill="#8f3421"/>
+<path d="M0 212h1400v38H0z" fill="#3b424c"/><path d="M0 231h1400" stroke="#f4f7f9" stroke-width="3" stroke-dasharray="34 26"/>
+<g transform="translate(560 184)"><ellipse cx="62" cy="45" rx="62" ry="4" fill="#0003"/><path d="M4 38V26q0-7 8-8l18-3L46 3q4-3 9-3h26q6 0 10 4l14 13 13 3q7 2 7 9v9z" fill="#16181d"/><path d="M37 15l12-10h12v11zM66 5h15l12 11H66z" fill="#9fd0e4"/><g fill="#0b0c0f" stroke="#c7ced6" stroke-width="4"><circle cx="30" cy="38" r="8"/><circle cx="98" cy="38" r="8"/></g></g>
+<g transform="translate(720 184)"><ellipse cx="62" cy="45" rx="62" ry="4" fill="#0003"/><path d="M4 38V26q0-7 8-8l18-3L46 3q4-3 9-3h26q6 0 10 4l14 13 13 3q7 2 7 9v9z" fill="#d1006c"/><path d="M37 15l12-10h12v11zM66 5h15l12 11H66z" fill="#ffd9ec"/><g fill="#0b0c0f" stroke="#e7ecf0" stroke-width="4"><circle cx="30" cy="38" r="8"/><circle cx="98" cy="38" r="8"/></g></g>
+</svg>
+</header>
+
+<style>
+section{padding-block:clamp(44px,6vw,80px)}section .lead{margin-top:12px;max-width:64ch;color:var(--mut)}
+.bars{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:9px}
+.bars li{display:grid;grid-template-columns:132px minmax(0,1fr) 92px;gap:12px;align-items:center}
+.bars i{display:block;height:26px;border-radius:0 6px 6px 0;background:var(--c,var(--ink));transition:width .25s}
+.bars b{font-weight:700}.bars span:last-child{font-weight:800;text-align:right}
+.key{display:flex;gap:20px;margin-top:18px;font-weight:700}.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--c);margin-right:8px;vertical-align:-1px}
+@media(max-width:520px){.bars li{grid-template-columns:104px minmax(0,1fr) 78px;gap:8px;font-size:15px}}
+</style>
+<section id="offres"><div class="in">
+<h2>Les douze offres pour ce trajet</h2>
+<p class="lead" id="trajet">Le classement suit le trajet et la distance choisis plus haut.</p>
+<div class="key"><span style="--c:var(--uber)">Uber</span><span style="--c:var(--lyft)">Lyft</span></div>
+<ul class="bars num" id="all"></ul>
+</div></section>
+
+<style>
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 64px}.alt{background:var(--soft)}
+@media(max-width:800px){.split{grid-template-columns:minmax(0,1fr)}}
+.gap li{grid-template-columns:104px minmax(0,1fr)}.ax{position:relative;height:30px}.ax::before{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;background:var(--line)}
+.ax i{position:absolute;top:2px}.ax em{position:absolute;top:2px;line-height:28px;font-style:normal;font-weight:800;white-space:nowrap}
+.dir{display:flex;justify-content:space-between;gap:16px;line-height:1.2;margin:22px 0 0 116px;font-weight:700;font-size:15px}
+</style>
+<section id="prix" class="alt"><div class="in split">
+<div><h2>L’offre fait le prix, bien plus que la plateforme</h2><p class="lead">Quand on brouille une information, l’erreur du modèle augmente. Plus la hausse est forte, plus l’information compte.</p><ul class="bars num" id="imp"></ul></div>
+<div><h2>Lyft gagne en partagé, Uber en premium</h2><p class="lead">Écart moyen de prix entre les deux services, sur les mêmes 5&nbsp;000 trajets.</p><div class="dir"><span>Lyft moins cher</span><span style="text-align:right">Uber moins cher</span></div><ul class="bars gap num" id="ecart" style="margin-top:12px"></ul></div>
+</div></section>
+
+<style>
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:38px}.facts strong{display:block;color:var(--ink);font-size:clamp(34px,5vw,56px);line-height:1.05;font-weight:900}
+.facts p{color:var(--mut);max-width:30ch}@media(max-width:640px){.facts{grid-template-columns:minmax(0,1fr)}}
+#mod li{grid-template-columns:172px minmax(0,1fr) 78px}@media(max-width:520px){#mod li{grid-template-columns:116px minmax(0,1fr) 72px}}
+</style>
+<section id="modele"><div class="in">
+<h2>Une erreur moyenne de 1,36&nbsp;$ sur des courses jamais vues</h2>
+<p class="lead">Six méthodes ont été comparées sur 127&nbsp;596 courses mises de côté. La forêt aléatoire, à égalité avec le gradient boosting, est celle qui calcule les prix de cette page.</p>
+<ul class="bars num" id="mod"></ul>
+<div class="facts"><p><strong class="num">92,9 %</strong>de la variance du prix est expliquée par le modèle.</p><p><strong class="num">8&nbsp;sur&nbsp;10</strong>C’est la part des courses dont le prix réel tombe dans la fourchette affichée.</p><p><strong class="num">+1,2 %</strong>d’erreur seulement quand on teste sur les jours suivants : le modèle reste stable.</p></div>
+</div></section>
+
+<style>
+.brick{background:var(--brick);color:#fff}.brick .split{gap:28px 64px;margin-top:28px}.brick p{margin-top:6px;max-width:56ch}
+footer{padding-block:30px;font-size:15px;color:var(--mut)}
+</style>
+<section id="limites" class="brick"><div class="in">
+<h2>Ce que ces prix ne disent pas</h2>
+<div class="split">
+<div><h3>Ce sont des tarifs de 2018</h3><p>Les données couvrent 17 jours entre le 26 novembre et le 18 décembre 2018. Les tarifs ont changé depuis.</p></div>
+<div><h3>Les pics de demande échappent au modèle</h3><p>La majoration n’est pas connue avant la commande. Les courses majorées forment 3,3 % du test, mais 76 % des plus grosses erreurs.</p></div>
+<div><h3>L’heure et la météo ne sont pas demandées</h3><p>Dans ces données, elles changent le prix estimé d’environ 0,10&nbsp;$ en moyenne. La page retient un vendredi à 18 h, par temps sec.</p></div>
+<div><h3>Douze quartiers, 72 trajets</h3><p>Seuls les trajets présents dans les données sont proposés. Loin de la distance habituelle, l’estimation est moins sûre.</p></div>
+</div></div></section>
+<footer><div class="in">Projet final de machine learning, à but pédagogique, sans lien avec Uber ni Lyft. Données : <a href="https://www.kaggle.com/datasets/brllrb/uber-and-lyft-dataset-boston-ma">Uber and Lyft Dataset Boston, MA</a> (Kaggle).</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),nf=(v,d=2)=>v.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const G={'Partagé':['UberPool','Shared'],'Standard':['UberX','Lyft'],'XL, 6 places':['UberXL','Lyft XL'],'Premium':['Black','Lux Black'],'Premium XL':['Black SUV','Lux Black XL']};
+const UBER=['UberPool','UberX','WAV','UberXL','Black','Black SUV'];
+// écart entre prix réel et prix estimé : 80 % des courses, par offre (notebook, section 9)
+const F={'UberPool':[-1.337,1.362],'UberX':[-1.260,1.358],'WAV':[-1.237,1.371],'UberXL':[-1.939,1.828],'Black':[-1.818,1.917],'Black SUV':[-2.213,1.844],'Shared':[-1.762,1.757],'Lyft':[-1.089,1.385],'Lyft XL':[-1.962,1.928],'Lux':[-2.205,1.889],'Lux Black':[-2.576,2.019],'Lux Black XL':[-3.545,2.887]};
+const bars=(id,rows,u)=>{const m=Math.max(...rows.map(r=>r[1]));$(id).innerHTML=rows.map(([n,v,c])=>`<li><b>${n}</b><i style="width:${Math.max(v/m*100,.6)}%;--c:${c||'var(--ink)'}"></i><span>${nf(v)}${u}</span></li>`).join('')};
+bars('imp',[['Offre',8.04,'var(--lyft)'],['Distance',2.51,'var(--lyft)'],['Arrivée',.10],['Départ',.08],['Météo',0],['Date, heure',0]],'\u00a0$');
+bars('mod',[['Prix moyen',7.54],['Prix par offre',3.02],['Ridge',1.59],['Arbre',1.38],['Gradient boosting',1.36],['Forêt aléatoire',1.36,'var(--lyft)']],'\u00a0$');
+$('ecart').innerHTML=[['Partagé',-2.75],['Standard',-.13],['XL',-.35],['Premium',2.38],['Premium XL',1.88]].map(([n,v])=>{const w=Math.abs(v)/2.75*32,l=v<0;return `<li><b>${n}</b><span class="ax"><i style="width:${w}%;${l?'right':'left'}:50%;--c:var(--${l?'lyft':'uber'});border-radius:${l?'6px 0 0 6px':'0 6px 6px 0'}"></i><em style="${l?'right':'left'}:calc(${50+w}% + 8px)">${nf(Math.abs(v))}</em></span></li>`}).join('');
+$('seg').innerHTML=Object.keys(G).map((g,i)=>`<label><input type="radio" name="g" id="g${i}" value="${g}"${i==1?' checked':''}>${g}</label>`).join('');
+let D,P;
+const fill=(e,a,v)=>{e.innerHTML=a.map(x=>`<option${x==v?' selected':''}>${x}</option>`).join('')};
+const route=()=>D.r.findIndex(r=>r[0]==$('dep').value&&r[1]==$('arr').value);
+const price=(o,k,x)=>P[(k*12+D.o.indexOf(o))*79+Math.round((x-.2)*10)]/100;
+const usual=()=>{$('dist').value=Math.min(8,Math.max(.2,D.r[route()][2])).toFixed(1)};
+const arrs=v=>{const a=D.r.filter(r=>r[0]==$('dep').value).map(r=>r[1]).sort();fill($('arr'),a,a.includes(v)?v:a[0])};
+const show=()=>{
+ const k=route(),x=+$('dist').value,g=document.querySelector('[name=g]:checked').value,[u,l]=G[g],pu=price(u,k,x),pl=price(l,k,x),d=pl-pu;
+ $('dv').textContent=`${nf(x,1)} miles (${nf(x*1.609,1)} km)`;
+ const card=(o,p,c,s)=>`<div class="${c}">${s}${o==s||o.startsWith(s)?o.slice(s.length):' '+o}<strong>${nf(p)}&nbsp;$</strong>${F[o]?`<small>8 fois sur 10 entre ${nf(Math.max(0,p+F[o][0]))} et ${nf(p+F[o][1])}&nbsp;$</small>`:''}</div>`;
+ $('duel').innerHTML=card(u,pu,'u','Uber')+card(l,pl,'l','Lyft');
+ $('verdict').textContent=Math.abs(d)<.25?'Même prix, à 0,25 $ près.':`${d>0?'Uber':'Lyft'} serait moins cher de ${nf(Math.abs(d))}\u00a0$.`;
+ $('trajet').textContent=`De ${$('dep').value} à ${$('arr').value}, ${nf(x,1)} miles, de la moins chère à la plus chère.`;
+ bars('all',D.o.map(o=>[o,price(o,k,x),UBER.includes(o)?'var(--uber)':'var(--lyft)']).sort((a,b)=>a[1]-b[1]),' $');
+};
+const start=async s=>{
+ try{D=await(await fetch('grid.json')).json()}catch(e){$('verdict').textContent='Les prix n’ont pas pu être chargés. Rechargez la page.';return}
+ P=new Uint16Array(Uint8Array.from(atob(D.p),c=>c.charCodeAt(0)).buffer);
+ fill($('dep'),[...new Set(D.r.map(r=>r[0]))].sort(),s?.dep||'Back Bay');arrs(s?.arr||'Boston University');usual();
+ if(s?.dist)$('dist').value=s.dist;if(s?.g)document.querySelectorAll('[name=g]').forEach(e=>e.checked=e.value==s.g);
+ $('dep').onchange=()=>{arrs($('arr').value);usual();show()};$('arr').onchange=()=>{usual();show()};
+ $('dist').oninput=show;$('seg').onchange=show;$('reset').onclick=()=>{usual();show()};show();
+ window.claude?.hot?.snapshot(()=>({dep:$('dep').value,arr:$('arr').value,dist:$('dist').value,g:document.querySelector('[name=g]:checked').value}));
+};
+$('f').onsubmit=e=>e.preventDefault();
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
